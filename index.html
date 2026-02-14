@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Question</title>
+    <style>
+        body { margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center; background: #fce4ec; font-family: 'Comic Sans MS', cursive, sans-serif; overflow: hidden; }
+        .card { background: white; padding: 3rem; border-radius: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); text-align: center; max-width: 400px; z-index: 10; }
+        h1 { color: #d81b60; margin-bottom: 2rem; }
+        .btn-container { display: flex; gap: 20px; justify-content: center; align-items: center; min-height: 150px; }
+        button { padding: 15px 35px; font-size: 1.1rem; border: none; border-radius: 15px; cursor: pointer; font-weight: 600; transition: transform 0.2s; }
+        #yesBtn { background-color: #4caf50; color: white; z-index: 1000; }
+        #noBtn { background-color: #f44336; color: white; position: relative; }
+        .success-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; flex-direction: column; align-items: center; justify-content: center; z-index: 100; }
+        .heart { color: #d81b60; font-size: 100px; animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body>
+    <form id="notifyForm" action="https://formspree.io/f/mgolkozn" method="POST" style="display:none;">
+        <input type="text" name="Message" value="SHE SAID YES! 🎉">
+    </form>
+
+    <div class="card" id="mainCard">
+        <h1 id="headline">Can I have the honor of courting you?</h1>
+        <div class="btn-container">
+            <button id="yesBtn">Yes, you may!</button>
+            <button id="noBtn">No way</button>
+        </div>
+    </div>
+
+    <div class="success-screen" id="success">
+        <div class="heart">❤️</div>
+        <h1>I'm the luckiest guy!</h1>
+        <p>I promise to make you smile every day.</p>
+        <audio id="romanticMusic" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const headline = document.getElementById('headline');
+        const mainCard = document.getElementById('mainCard');
+        const success = document.getElementById('success');
+        const notifyForm = document.getElementById('notifyForm');
+        const music = document.getElementById('romanticMusic');
+
+        let clickCount = 0;
+        const messages = ["Wait!", "Try again?", "Think about it!", "Is that a typo?", "I'm not giving up!", "Bye-bye No button!"];
+
+        function moveButton() {
+            clickCount++;
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+            noBtn.style.position = 'absolute';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+            if (clickCount < messages.length) headline.innerText = messages[clickCount];
+            yesBtn.style.transform = `scale(${1 + (clickCount * 0.3)})`;
+            if (clickCount > 6) noBtn.style.display = 'none';
+        }
+
+        noBtn.addEventListener('mouseover', moveButton);
+        noBtn.addEventListener('click', moveButton);
+
+        yesBtn.addEventListener('click', () => {
+            fetch(notifyForm.action, { method: 'POST', body: new FormData(notifyForm), headers: { 'Accept': 'application/json' } });
+            mainCard.style.display = 'none';
+            success.style.display = 'flex';
+            music.play();
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+        });
+    </script>
+</body>
+</html>
